@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import path from "node:path";
-import { withSentryConfig } from "@sentry/nextjs";
+import { withSentryConfig } from "@sentry/nextjs/config";
+import { contentSecurityPolicy } from "./config/content-security-policy.mjs";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -17,6 +18,7 @@ const nextConfig: NextConfig = {
   compress: true,
   staticPageGenerationTimeout: 180,
   experimental: {
+    sri: { algorithm: "sha256" },
     optimizePackageImports: ["@react-three/drei", "motion", "three"],
   },
   webpack(config, { isServer }) {
@@ -87,6 +89,11 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     const securityHeaders = [
+      { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+      { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+      ...(process.env.NODE_ENV === "production" ? [
+        { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+      ] : []),
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "X-Frame-Options", value: "SAMEORIGIN" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -98,6 +105,22 @@ const nextConfig: NextConfig = {
 
     return [
       { source: "/:path*", headers: securityHeaders },
+      {
+        source: "/:file([^/]+\\.[^/]+)",
+        headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'" }],
+      },
+      // Development has no prerendered HTML with build-time script hashes.
+      ...(process.env.NODE_ENV === "development" ? [{
+        source: "/:path*", headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy("'unsafe-inline'") }],
+      }] : []),
+      {
+        source: "/member-session.txt",
+        headers: [{ key: "Cache-Control", value: "private, no-store" }, { key: "Vary", value: "Cookie" }],
+      },
+      {
+        source: "/member-session.txt", has: [{ type: "cookie" as const, key: "atlas_session", value: ".+" }],
+        headers: [{ key: "X-Atlas-Has-Session", value: "1" }],
+      },
       {
         source: "/media/:path*",
         headers: [

@@ -15,6 +15,8 @@ import {
   knowledgeSourceById,
 } from "../../_data/knowledge";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return knowledgeBase.people.map((person) => ({ slug: person.slug }));
 }
@@ -84,7 +86,11 @@ export default async function ThinkerPage({ params }: { params: Promise<{ slug: 
               />
             ) : null}
             <p className="knowledge-article__lead">{thinker.summary}</p>
-            <div className="knowledge-article__actions"><Link href={`/explore?thinker=${thinker.slug}`}>在3D地球中定位</Link><Link href={`/knowledge?q=${encodeURIComponent(thinker.names.display)}`}>查看相关条目</Link><KnowledgeFavoriteButton entityId={thinker.id} returnPath={`/thinker/${thinker.slug}`} /></div>
+            <div className="knowledge-article__actions">
+              <Link href={`/explore?thinker=${thinker.slug}`} prefetch={false}>在3D地球中定位</Link>
+              <a href={`/knowledge?q=${encodeURIComponent(thinker.names.display)}`}>查看相关条目</a>
+              <KnowledgeFavoriteButton entityId={thinker.id} returnPath={`/thinker/${thinker.slug}`} />
+            </div>
           </div>
         </header>
 

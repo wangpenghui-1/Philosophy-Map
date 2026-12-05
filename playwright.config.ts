@@ -7,6 +7,8 @@ export default defineConfig({
   testDir: "./tests/e2e",
   timeout: process.env.CI ? 45_000 : 30_000,
   fullyParallel: false,
+  // Local visual checks share one software renderer across both device profiles.
+  workers: process.env.CI ? undefined : 1,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",

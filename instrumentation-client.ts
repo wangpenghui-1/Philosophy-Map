@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
+import { sentryDataCollection } from "./config/sentry-data-collection";
 
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
@@ -7,7 +8,7 @@ Sentry.init({
   tracesSampleRate: Number(process.env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE ?? 0.05),
   replaysSessionSampleRate: 0,
   replaysOnErrorSampleRate: 0,
-  sendDefaultPii: false,
+  dataCollection: sentryDataCollection,
   beforeSend(event) {
     if (event.request) {
       delete event.request.cookies;

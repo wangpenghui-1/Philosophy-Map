@@ -4,7 +4,7 @@
 
 - 浏览器会话使用 `HttpOnly + Secure + SameSite=Strict` Cookie；所有Cookie写请求校验同源Origin或浏览器同源信号。Bearer API客户端不依赖CSRF Cookie。
 - 登录、注册、验证、重置、AI、导出和账户删除分别限流。生产必须配置Redis；内存限流只用于本地和单实例降级。
-- CSP使用逐请求nonce，禁止object和任意frame；HSTS、nosniff、Referrer Policy、Permissions Policy、COOP/CORP由服务端统一设置。
+- 生产环境在构建时为公开静态页面的脚本生成 SHA-256 校验值。动态页面沿用逐请求 nonce。两者均禁用 object、限制外部页面嵌入，并由服务端设置 HSTS、nosniff、Referrer Policy、Permissions Policy 和 COOP/CORP。
 - Sentry关闭默认PII，删除请求Cookie、Authorization和正文；日志按字段脱敏，不保存密码、Token、密钥或完整用户Prompt。
 - 媒体先进入quarantine，经对象HEAD校验与恶意文件扫描后才能ready；私有桶不允许匿名列举或读取原件。
 - candidate、未复核和撤回内容不能进入公开API、静态投影和AI证据检索。

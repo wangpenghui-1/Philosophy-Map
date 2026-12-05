@@ -6,6 +6,8 @@ import { BackendApiInspector, type BackendEndpoint } from "./BackendApiInspector
 import { redisEnvironment } from "../api/_lib/rate-limit";
 import styles from "./page.module.css";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "后端状态",
   robots: { index: false, follow: false },

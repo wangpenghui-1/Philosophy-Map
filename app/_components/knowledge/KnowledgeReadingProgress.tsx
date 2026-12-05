@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react";
 
+import { useMemberSession } from "../use-member-session";
+
 export default function KnowledgeReadingProgress({ entityId }: { entityId?: string }) {
+  const member = useMemberSession(Boolean(entityId));
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -21,7 +24,7 @@ export default function KnowledgeReadingProgress({ entityId }: { entityId?: stri
   }, []);
 
   useEffect(() => {
-    if (!entityId || progress < 0.05) return;
+    if (!member || !entityId || progress < 0.05) return;
     const timeout = window.setTimeout(() => {
       void fetch(`/api/v1/me/progress/entity/${encodeURIComponent(entityId)}`, {
         method: "PUT",
@@ -30,7 +33,7 @@ export default function KnowledgeReadingProgress({ entityId }: { entityId?: stri
       });
     }, 1_500);
     return () => window.clearTimeout(timeout);
-  }, [entityId, progress]);
+  }, [entityId, member, progress]);
 
   return (
     <div className="knowledge-reading-progress" aria-hidden="true">

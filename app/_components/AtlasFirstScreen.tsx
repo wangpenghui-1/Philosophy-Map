@@ -40,8 +40,8 @@ export function AtlasHeader({
           <nav className="more-menu__panel" aria-label="更多探索入口">
             <button type="button" onClick={onTextExplorer}>文字探索</button>
             <Link href="/journeys">全部思想旅程</Link>
-            <Link href="/chat">AI 对话</Link>
-            <Link href="/account">账户</Link>
+            <Link href="/chat" prefetch={false}>AI 对话</Link>
+            <Link href="/account" prefetch={false}>账户</Link>
             {settings}
           </nav>
         </details>

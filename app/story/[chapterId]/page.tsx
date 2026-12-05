@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import AtlasApp from "../../_components/AtlasApp";
 import { storyChapters } from "../../_data/atlas";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return storyChapters.map((chapter) => ({ chapterId: chapter.id }));
 }

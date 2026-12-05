@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { isSameOrigin } from "../app/api/_lib/session.ts";
+import { sentryDataCollection } from "../config/sentry-data-collection.ts";
 
 function request(headers = {}, url = "https://ideaglobemap.cn/api/v1/me") {
   return new Request(url, { method: "POST", headers });
@@ -48,13 +49,20 @@ test("production proxy declares nonce CSP and hardened response headers", async 
     readFile(new URL("../sentry.edge.config.ts", import.meta.url), "utf8"),
     readFile(new URL("../instrumentation-client.ts", import.meta.url), "utf8"),
   ]);
-  assert.match(proxy, /script-src 'self' 'nonce-\$\{nonce\}' 'strict-dynamic'/);
-  assert.match(proxy, /strict-transport-security/);
-  assert.match(proxy, /cross-origin-opener-policy/);
+  assert.match(proxy, /'nonce-\$\{nonce\}' 'strict-dynamic'/);
+  assert.match(config, /Strict-Transport-Security/);
+  assert.match(config, /Cross-Origin-Opener-Policy/);
   assert.match(config, /X-Content-Type-Options/);
   assert.match(config, /Permissions-Policy/);
+  for (const key of ["userInfo", "cookies", "httpHeaders", "urlQueryParams", "databaseQueryData", "stackFrameVariables", "queues"]) {
+    assert.equal(sentryDataCollection[key], false);
+  }
+  assert.deepEqual(sentryDataCollection.httpBodies, []);
+  assert.deepEqual(sentryDataCollection.genAI, { inputs: false, outputs: false });
+  assert.deepEqual(sentryDataCollection.mcp, { inputs: false, outputs: false });
+  assert.deepEqual(sentryDataCollection.graphQL, { document: false, variables: false });
   for (const source of [serverSentry, edgeSentry, clientSentry]) {
-    assert.match(source, /sendDefaultPii: false/);
+    assert.match(source, /dataCollection: sentryDataCollection/);
     assert.match(source, /delete event\.request\.cookies/);
     assert.match(source, /delete event\.request\.data/);
   }

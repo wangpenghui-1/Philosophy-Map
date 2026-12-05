@@ -116,9 +116,9 @@ export default function KnowledgeDirectory({ filters }: { filters: KnowledgeFilt
         <nav className="knowledge-active-filters" aria-label="当前筛选条件">
           <span>当前视野</span>
           {activeFilters.map((filter) => (
-            <Link key={filter.key} href={withoutFilter(filters, filter.key)} aria-label={`移除${filter.label}`}>
+            <a key={filter.key} href={withoutFilter(filters, filter.key)} aria-label={`移除${filter.label}`}>
               {filter.label}<i aria-hidden="true">×</i>
-            </Link>
+            </a>
           ))}
         </nav>
       ) : null}
@@ -155,8 +155,9 @@ export default function KnowledgeDirectory({ filters }: { filters: KnowledgeFilt
       ) : <div className="knowledge-empty"><h2>没有找到匹配条目</h2><p>尝试清除部分筛选，或换用人物原名和著作名称搜索。</p></div>}
       {totalPages > 1 ? (
         <nav className="knowledge-pagination" aria-label="知识库分页">
-          {currentPage > 1 ? <Link href={toQuery(filters, currentPage - 1)}>← 上一页</Link> : <span />}
-          {currentPage < totalPages ? <Link href={toQuery(filters, currentPage + 1)}>下一页 →</Link> : <span />}
+          {/* Filtered URLs need a document request so the server applies the query before rendering. */}
+          {currentPage > 1 ? <a href={toQuery(filters, currentPage - 1)}>← 上一页</a> : <span />}
+          {currentPage < totalPages ? <a href={toQuery(filters, currentPage + 1)}>下一页 →</a> : <span />}
         </nav>
       ) : null}
     </>

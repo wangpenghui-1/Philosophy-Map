@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { CitationList, KnowledgePage, KnowledgeTierBadge, RelatedLinks } from "../../_components/knowledge/KnowledgeChrome";
 import { getKnowledgeTradition, knowledgeBase, knowledgeConceptById, knowledgePersonById } from "../../_data/knowledge";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() { return knowledgeBase.traditions.map((item) => ({ slug: item.slug })); }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> { const item = getKnowledgeTradition((await params).slug); return item ? { title: `${item.name} · 思想传统`, description: item.summary } : {}; }
 export default async function TraditionPage({ params }: { params: Promise<{ slug: string }> }) {

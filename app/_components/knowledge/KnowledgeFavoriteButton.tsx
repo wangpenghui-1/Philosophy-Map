@@ -3,12 +3,16 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { useMemberSession } from "../use-member-session";
+
 export default function KnowledgeFavoriteButton({ entityId, returnPath }: { entityId: string; returnPath: string }) {
+  const member = useMemberSession();
   const [favorite, setFavorite] = useState(false);
   const [available, setAvailable] = useState<boolean | null>(null);
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
+    if (!member) return;
     let active = true;
     fetch(`/api/v1/me/favorites/${encodeURIComponent(entityId)}`)
       .then(async (response) => {
@@ -20,12 +24,12 @@ export default function KnowledgeFavoriteButton({ entityId, returnPath }: { enti
       })
       .catch(() => { if (active) setAvailable(null); });
     return () => { active = false; };
-  }, [entityId]);
+  }, [entityId, member]);
 
-  if (available === false) return <Link href={`/account/login?next=${encodeURIComponent(returnPath)}`}>登录后收藏</Link>;
+  if (member === false || available === false) return <Link href={`/account/login?next=${encodeURIComponent(returnPath)}`} prefetch={false}>登录后收藏</Link>;
   return <button
     aria-pressed={favorite}
-    disabled={pending}
+    disabled={pending || member === undefined}
     onClick={async () => {
       setPending(true);
       try {

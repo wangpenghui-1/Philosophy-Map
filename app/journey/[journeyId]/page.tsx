@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import AtlasApp from "../../_components/AtlasApp";
 import { journeyCatalog, journeyById } from "../../_data/journeys";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return journeyCatalog
     .filter((journey) => journey.availability === "available")

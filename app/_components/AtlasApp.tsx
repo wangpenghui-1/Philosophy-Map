@@ -38,6 +38,7 @@ import {
 } from "../_data/question-presentations";
 import { useAtlasStore, type AtlasMode } from "../_state/atlas-store";
 import type { EarthLightingMode, GlobeStoryFocus } from "./GlobeCanvas";
+import { useMemberSession } from "./use-member-session";
 import ThinkerPortrait from "./ThinkerPortrait";
 import { DisplaySettings, FocusDepthControl } from "./AtlasVisualControls";
 import {
@@ -400,7 +401,7 @@ function CompareDetail({ ids }: { ids: string[] }) {
       <p className="uncertainty-note">比较不自动生成影响关系。只有关系数据中通过来源审核的连接，才会显示为关系线。</p>
       <div className="detail-actions">
         <button type="button" onClick={clearCompare}>清除比较</button>
-        <Link href={`/compare/${left.slug}/${right.slug}`}>分享比较</Link>
+        <Link href={`/compare/${left.slug}/${right.slug}`} prefetch={false}>分享比较</Link>
       </div>
     </motion.article>
   );
@@ -554,7 +555,7 @@ function SearchDialog({ open, onClose, onSelect }: { open: boolean; onClose: () 
               ))}
               {!results.length && !knowledgeResults.length ? <p>{query.trim() ? "没有找到匹配条目。" : "输入人物、别名、著作或概念开始搜索。"}</p> : null}
             </div>
-            <Link className="search-dialog__knowledge" href={`/knowledge${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`}>在完整知识库中浏览与筛选 →</Link>
+            <a className="search-dialog__knowledge" href={`/knowledge${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`}>在完整知识库中浏览与筛选 →</a>
           </motion.section>
         </motion.div>
       ) : null}
@@ -883,8 +884,10 @@ export default function AtlasApp({
       setQuestion(question);
     }
     if (Number.isFinite(year) && year >= atlasTimelineStartYear && year <= atlasTimelineEndYear) setTimelineYear(year);
-    if (initialThinkerSlug) {
-      const thinker = thinkerBySlug.get(initialThinkerSlug);
+    // On client navigation Next may reuse the prefetched static explorer.
+    const focusedSlug = window.location.pathname === "/explore" ? query.get("thinker") : initialThinkerSlug;
+    if (focusedSlug) {
+      const thinker = thinkerBySlug.get(focusedSlug);
       if (thinker) {
         selectThinker(thinker.id);
         setMode("explore");
@@ -948,9 +951,10 @@ export default function AtlasApp({
     return () => window.clearTimeout(timeout);
   }, [chapterIndex, initialized, isPlaying, journeyPhase, mode, reduceMotion, setChapterIndex, setMode, setPlaying]);
 
+  const memberSession = useMemberSession(Boolean(activeJourneyId));
   const activeJourney = activeJourneyId ? journeyById.get(activeJourneyId) ?? null : null;
   useEffect(() => {
-    if (!initialized || !activeJourneyId || !["playing", "paused", "completed"].includes(journeyPhase)) return;
+    if (!memberSession || !initialized || !activeJourneyId || !["playing", "paused", "completed"].includes(journeyPhase)) return;
     const timeout = window.setTimeout(() => {
       void fetch(`/api/v1/me/progress/journey/${encodeURIComponent(activeJourneyId)}`, {
         method: "PUT",
@@ -959,7 +963,7 @@ export default function AtlasApp({
       });
     }, 500);
     return () => window.clearTimeout(timeout);
-  }, [activeJourneyId, initialized, journeyNodeIndex, journeyPhase]);
+  }, [activeJourneyId, initialized, journeyNodeIndex, journeyPhase, memberSession]);
   const journeyStoryFocus = useMemo<GlobeStoryFocus | null>(() => {
     if (!activeJourney || displayJourneyPhase === "entry" || displayJourneyPhase === "idle" || displayJourneyPhase === "legacy") return null;
     const node = activeJourney.nodes[journeyNodeIndex] ?? activeJourney.nodes[0];

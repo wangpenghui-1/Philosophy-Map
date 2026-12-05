@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { CitationList, KnowledgePage, KnowledgeTierBadge, RelatedLinks } from "../../_components/knowledge/KnowledgeChrome";
 import { getKnowledgeWork, knowledgeBase, knowledgeConceptById, knowledgePersonById, knowledgeTraditionById } from "../../_data/knowledge";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() { return knowledgeBase.works.map((item) => ({ slug: item.slug })); }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> { const item = getKnowledgeWork((await params).slug); return item ? { title: item.title, description: item.summary } : {}; }
 export default async function WorkPage({ params }: { params: Promise<{ slug: string }> }) {

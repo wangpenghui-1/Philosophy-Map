@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.7.4 - 2026-12-05
+
+### Performance
+
+- Pre-render the public atlas and all 918 knowledge entries, and generate per-page script hashes during the build. Filtered searches and personal pages still render on request.
+- Load account and chat pages when a reader follows a link. Skip favorite and progress API calls during anonymous reading.
+
+### Fixes
+
+- Preserve knowledge filters and pagination when following links, restore the selected thinker when returning to the globe, and show the account link on mobile.
+
+### Security
+
+- Patch production dependencies, including Next.js 16.4.6, Sentry 11.23.0, Sharp 0.35.6 and Zod 4.6.7.
+- Apply Sentry's new privacy settings across the browser, edge and server runtimes to exclude cookies, request bodies and AI content from telemetry.
+
 ## 0.7.3 - 2026-09-05
 
 ### Fixes
